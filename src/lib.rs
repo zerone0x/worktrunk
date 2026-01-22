@@ -1,24 +1,39 @@
-//! Worktrunk library - git worktree management.
+//! Git worktree management for parallel workflows.
 //!
-//! # Global State
+//! Worktrunk (`wt`) is a CLI tool that makes git worktrees practical for everyday
+//! development. It handles the complexity of managing multiple worktrees so you can
+//! focus on your work.
 //!
-//! Global state is intentionally scattered to live near its domain.
-//! All globals use safe patterns (`OnceLock`, `LazyLock`, `AtomicU8`, `thread_local!`).
+//! # This is a CLI tool
 //!
-//! | Module | Global | Purpose |
-//! |--------|--------|---------|
-//! | [`shell_exec`] | `CMD_SEMAPHORE` | Limits concurrent command execution |
-//! | [`shell_exec`] | `TRACE_EPOCH` | Monotonic base for trace timestamps |
-//! | [`shell_exec`] | `SHELL_CONFIG` | Cached platform shell detection |
-//! | [`shell_exec`] | `COMMAND_TIMEOUT` | Thread-local timeout for Rayon workers |
-//! | [`styling`] | `VERBOSITY` | CLI verbosity level (`-v`, `-vv`) |
-//! | [`config::deprecation`](config) | `WARNED_PATHS` | Deduplicates deprecation warnings |
-//! | [`config::user`](config) | `CONFIG_PATH` | `--config` CLI override |
-//! | [`git::repository`](git) | `BASE_PATH` | `-C` flag override |
+//! While this crate exposes a library API, worktrunk is primarily designed as a
+//! command-line tool. Install it with:
 //!
-//! Binary-only globals (declared in `main.rs`, not part of library API):
-//! - `src/output/global.rs`: `OUTPUT_STATE` - Shell integration directive file
-//! - `src/verbose_log.rs`: `VERBOSE_LOG` - Verbose log file handle
+//! ```bash
+//! cargo install worktrunk
+//! ```
+//!
+//! Then run `wt --help` to get started, or visit <https://worktrunk.dev> for
+//! full documentation.
+//!
+//! # Key features
+//!
+//! - **Quick switching**: `wt switch feature-branch` creates or switches to a worktree
+//! - **Smart listing**: `wt list` shows all worktrees with branch status
+//! - **Clean merging**: `wt merge` squashes, pushes, and cleans up in one command
+//! - **Shell integration**: Optional shell wrapper for seamless directory changes
+//!
+//! # Library API
+//!
+//! The public modules provide access to:
+//!
+//! - [`git`] — Repository operations, worktree management, branch utilities
+//! - [`config`] — User and project configuration (`wt.toml`)
+//! - [`shell`] — Shell detection and integration helpers
+//! - [`shell_exec`] — Command execution with logging and concurrency control
+//!
+//! The library API is not yet stable. If you're building tooling that integrates
+//! with worktrunk, please open an issue to discuss your use case.
 
 pub mod config;
 pub mod git;
